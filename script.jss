@@ -8,14 +8,15 @@ const uploadStatus = document.getElementById("uploadStatus");
 const removeVideo = document.getElementById("removeVideo");
 
 let currentVideoURL = null;
+let dragDepth = 0;
 
 const MAX_FILE_SIZE = 100 * 1024 * 1024;
+const VIDEO_EXTENSIONS = [".mp4", ".webm", ".ogg", ".ogv", ".mov", ".m4v"];
 
 function formatSize(bytes) {
   if (bytes < 1024 * 1024) {
     return (bytes / 1024).toFixed(1) + " KB";
   }
-
   return (bytes / (1024 * 1024)).toFixed(1) + " MB";
 }
 
@@ -23,48 +24,24 @@ function showMessage(message) {
   uploadStatus.textContent = message;
 }
 
-function loadVideo(file) {
-  if (!file) return;
-
-  if (!file.type.startsWith("video/")) {
-    showMessage("PLEASE SELECT A VIDEO FILE.");
-    return;
-  }
-
-  if (file.size > MAX_FILE_SIZE) {
-    showMessage("FILE TOO LARGE. MAXIMUM SIZE IS 100 MB.");
-    return;
-  }
-
-  if (currentVideoURL) {
-    URL.revokeObjectURL(currentVideoURL);
-  }
-
-  currentVideoURL = URL.createObjectURL(file);
-
-  videoPreview.src = currentVideoURL;
-  videoPreview.hidden = false;
-  emptyPreview.hidden = true;
-
-  fileName.textContent = file.name;
-  fileSize.textContent = formatSize(file.size);
-  removeVideo.hidden = false;
-
-  showMessage("VIDEO READY TO PREVIEW ✓");
-
-  videoPreview.load();
-
-  videoPreview.play().catch(() => {
-    showMessage("VIDEO READY — PRESS PLAY TO PREVIEW.");
-  });
+// Some systems report an empty file.type (common with .mov),
+// so fall back to checking the file extension.
+function isVideoFile(file) {
+  const name = file.name.toLowerCase();
+  return (
+    file.type.startsWith("video/") ||
+    VIDEO_EXTENSIONS.some((ext) => name.endsWith(ext))
+  );
 }
 
-videoInput.addEventListener("change", (event) => {
-  const file = event.target.files[0];
-  loadVideo(file);
-});
+function releaseVideoURL() {
+  if (currentVideoURL) {
+    URL.revokeObjectURL(currentVideoURL);
+    currentVideoURL = null;
+  }
+}
 
-removeVideo.addEventListener("click", () => {
+function resetPreview(message = "NO VIDEO SELECTED") {
   videoPreview.pause();
   videoPreview.removeAttribute("src");
   videoPreview.load();
@@ -76,47 +53,90 @@ removeVideo.addEventListener("click", () => {
   fileSize.textContent = "—";
   removeVideo.hidden = true;
 
-  videoInput.value = "";
+  releaseVideoURL();
+  showMessage(message);
+}
 
-  if (currentVideoURL) {
-    URL.revokeObjectURL(currentVideoURL);
-    currentVideoURL = null;
+function loadVideo(file) {
+  if (!file) return;
+
+  if (!isVideoFile(file)) {
+    showMessage("PLEASE SELECT A VIDEO FILE.");
+    return;
   }
 
-  showMessage("NO VIDEO SELECTED");
-});
+  if (file.size > MAX_FILE_SIZE) {
+    showMessage("FILE TOO LARGE. MAXIMUM SIZE IS 100 MB.");
+    return;
+  }
 
-["dragenter", "dragover"].forEach((eventName) => {
-  dropZone.addEventListener(eventName, (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    dropZone.classList.add("drag-over");
+  releaseVideoURL();
+  currentVideoURL = URL.createObjectURL(file);
+
+  videoPreview.src = currentVideoURL;
+  videoPreview.hidden = false;
+  emptyPreview.hidden = true;
+
+  fileName.textContent = file.name;
+  fileSize.textContent = formatSize(file.size);
+  removeVideo.hidden = false;
+
+  showMessage("LOADING VIDEO…");
+}
+
+// Only claim success once the browser can actually read the video.
+videoPreview.addEventListener("loadedmetadata", () => {
+  showMessage("VIDEO READY TO PREVIEW ✓");
+  videoPreview.play().catch(() => {
+    showMessage("VIDEO READY — PRESS PLAY TO PREVIEW.");
   });
 });
 
-["dragleave", "dragend"].forEach((eventName) => {
-  dropZone.addEventListener(eventName, (event) => {
-    event.preventDefault();
-    event.stopPropagation();
+// Unsupported codec (e.g. HEVC .mov) or corrupted file.
+videoPreview.addEventListener("error", () => {
+  if (!videoPreview.getAttribute("src")) return;
+  resetPreview("CAN'T PLAY THIS VIDEO. TRY MP4 (H.264) OR WEBM.");
+});
+
+videoInput.addEventListener("change", (event) => {
+  loadVideo(event.target.files[0]);
+  // Reset so choosing the same file again still triggers "change".
+  videoInput.value = "";
+});
+
+removeVideo.addEventListener("click", () => resetPreview());
+
+// Drag and drop
+dropZone.addEventListener("dragenter", (event) => {
+  event.preventDefault();
+  dragDepth++;
+  dropZone.classList.add("drag-over");
+});
+
+dropZone.addEventListener("dragover", (event) => {
+  event.preventDefault();
+  event.dataTransfer.dropEffect = "copy";
+});
+
+// dragleave also fires when moving over child elements,
+// so count enters/leaves to avoid the highlight flickering.
+dropZone.addEventListener("dragleave", () => {
+  dragDepth = Math.max(0, dragDepth - 1);
+  if (dragDepth === 0) {
     dropZone.classList.remove("drag-over");
-  });
+  }
 });
 
 dropZone.addEventListener("drop", (event) => {
   event.preventDefault();
-  event.stopPropagation();
+  dragDepth = 0;
   dropZone.classList.remove("drag-over");
-
-  const file = event.dataTransfer.files[0];
-
-  if (file) {
-    loadVideo(file);
-    videoInput.value = "";
-  }
+  loadVideo(event.dataTransfer.files[0]);
 });
 
-window.addEventListener("beforeunload", () => {
-  if (currentVideoURL) {
-    URL.revokeObjectURL(currentVideoURL);
-  }
+// Stop the browser from opening a video that's dropped outside the drop zone.
+["dragover", "drop"].forEach((eventName) => {
+  window.addEventListener(eventName, (event) => event.preventDefault());
 });
+
+window.addEventListener("beforeunload", releaseVideoURL);
