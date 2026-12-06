@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080a09">
+  <title>LOOPIT — Your screen, your rules.</title>
+  <meta name="description" content="Turn any video into your own personal live wallpaper with LOOPIT.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="announcement">
+    <span class="live-dot"></span>
+    YOUR DESKTOP IS ABOUT TO GET A PERSONALITY.
+    <span class="announcement-tag">WELCOME TO LOOPIT ↗</span>
+  </div>
+
+  <header class="navbar">
+    <a class="brand" href="#">
+      <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <path d="M20 4 V20 H36" stroke="currentColor" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>
+        <path d="M15 9 L20 3 L25 9 M30 15 L36 20 L30 25" stroke="currentColor" stroke-width="2.5" fill="none"/>
+      </svg>
+      <span>loopit<span class="brand-period">.</span></span>
+    </a>
+
+    <nav class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#studio">Wallpaper studio</a>
+      <a href="#about">About</a>
+    </nav>
+
+    <a href="#studio" class="nav-button">TRY IT NOW <span>↗</span></a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-glow"></div>
+      <div class="hero-content">
+        <div class="eyebrow">
+          <span class="eyebrow-line"></span>
+          THE INTERNET'S NEW FAVOURITE DESKTOP UPGRADE
+        </div>
+
+        <h1>Your screen.<br>
+          Your <span class="highlight">rules.</span>
+        </h1>
+
+        <p class="hero-description">
+          Why settle for a boring wallpaper?
+          Drop in a video you love and give your desktop
+          a whole new personality.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#studio" class="primary-button">
+            MAKE IT YOURS <span>↗</span>
+          </a>
+          <a href="#how" class="secondary-button">
+            HOW IT WORKS <span>↓</span>
+          </a>
+        </div>
+
+        <div class="hero-note">
+          <span class="live-dot"></span>
+          YOUR VIDEO. YOUR VIBE. YOUR LOOP.
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="visual-label">
+          <span>01 / DESKTOP PREVIEW</span>
+          <span class="visual-live">● LIVE CONCEPT</span>
+        </div>
+
+        <div class="desktop-mockup">
+          <div class="mockup-topbar">
+            <div class="window-dots">
+              <i></i><i></i><i></i>
+            </div>
+            <span>YOUR DESKTOP, REIMAGINED</span>
+            <span>LOOPIT™</span>
+          </div>
+          <div class="mockup-screen">
+            <div class="screen-art">
+              <div class="orbit orbit-one"></div>
+              <div class="orbit orbit-two"></div>
+              <div class="screen-copy">
+                <span>MAKE EVERY SECOND COUNT.</span>
+                <strong>LIVE IN<br>YOUR LOOP<span>.</span></strong>
+              </div>
+              <div class="screen-coordinates">52° 31' N<br>13° 24' E</div>
+              <div class="screen-bottom">A DESKTOP THAT FEELS LIKE YOU.</div>
+            </div>
+          </div>
+          <div class="mockup-bottom">
+            <span>PERSONALISE YOUR SPACE</span>
+            <span>LOOPIT / 2026</span>
+          </div>
+        </div>
+        <div class="floating-note">✳ MAKE IT PERSONAL</div>
+      </div>
+    </section>
+
+    <div class="ticker">
+      <div class="ticker-track">
+        <span>YOUR VIDEO</span><b>✳</b>
+        <span>YOUR WALLPAPER</span><b>✳</b>
+        <span>YOUR AESTHETIC</span><b>✳</b>
+        <span>YOUR RULES</span><b>✳</b>
+        <span>YOUR VIDEO</span><b>✳</b>
+        <span>YOUR WALLPAPER</span><b>✳</b>
+        <span>YOUR AESTHETIC</span><b>✳</b>
+        <span>YOUR RULES</span><b>✳</b>
+      </div>
+    </div>
+
+    <section class="studio-section" id="studio">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> THE CREATIVE CORNER</div>
+          <h2>Let's make it<br><span class="highlight">move.</span></h2>
+        </div>
+        <p>That video you've been saving?<br>
+          Yeah. It deserves a better place.</p>
+      </div>
+
+      <div class="studio-card">
+        <div class="studio-card-header">
+          <span>LOOPIT STUDIO <span class="studio-version">/ 001</span></span>
+          <span class="studio-status"><i></i> READY WHEN YOU ARE</span>
+        </div>
+
+        <div class="upload-area" id="uploadArea">
+          <input type="file" id="videoInput" accept="video/*" hidden>
+
+          <div class="upload-icon">
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M24 32V8M15 17L24 8L33 17" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M8 30V39H40V30" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <h3>Drop your video here.</h3>
+          <p>Or choose a file from your device.</p>
+          <button class="upload-button" id="chooseVideo">CHOOSE MY VIDEO ↗</button>
+          <span class="file-hint">VIDEO FILES · MP4, WEBM, MOV (BROWSER SUPPORT VARIES)</span>
+        </div>
+
+        <div class="preview-area" id="previewArea" hidden>
+          <div class="preview-header">
+            <span>YOUR VIDEO PREVIEW</span>
+            <button id="changeVideo" class="text-button">CHANGE VIDEO ↗</button>
+          </div>
+          <video id="videoPreview" controls loop playsinline></video>
+          <div class="preview-footer">
+            <span id="fileName">Your video</span>
+            <span id="fileSize"></span>
+          </div>
+          <div class="preview-actions">
+            <button id="loopButton" class="upload-button">↻ LOOP ON</button>
+            <button id="muteButton" class="secondary-button">SOUND ON</button>
+          </div>
+          <p class="preview-message">
+            Looking good! This is a browser preview. Desktop wallpaper installation will come with the LOOPIT Windows app.
+          </p>
+        </div>
+
+        <div class="studio-card-footer">
+          <span>01 — UPLOAD</span>
+          <span>02 — PREVIEW</span>
+          <span>03 — MAKE IT YOURS</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="how-section" id="how">
+      <div class="eyebrow"><span class="eyebrow-line"></span> IT'S REALLY THAT SIMPLE</div>
+      <h2>Three steps.<br><span class="highlight">One whole vibe.</span></h2>
+
+      <div class="steps">
+        <article class="step">
+          <span class="step-number">01</span>
+          <div class="step-icon">↥</div>
+          <h3>Pick your video.</h3>
+          <p>Choose a video from your device. A favourite memory, a cinematic scene, or something completely random.</p>
+          <span class="step-caption">THE GOOD STUFF STARTS HERE.</span>
+        </article>
+
+        <article class="step">
+          <span class="step-number">02</span>
+          <div class="step-icon">◉</div>
+          <h3>Preview your vibe.</h3>
+          <p>Watch your video, check the framing and make sure it's exactly what you imagined.</p>
+          <span class="step-caption">IT'S YOUR CANVAS.</span>
+        </article>
+
+        <article class="step">
+          <span class="step-number">03</span>
+          <div class="step-icon">↗</div>
+          <h3>Make it your own.</h3>
+          <p>Our future Windows app will bring your chosen video to your actual desktop.</p>
+          <span class="step-caption">LET YOUR DESKTOP LIVE.</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="about-section" id="about">
+      <div class="about-symbol">L<span>.</span></div>
+      <div>
+        <div class="eyebrow"><span class="eyebrow-line"></span> A LITTLE ABOUT US</div>
+        <h2>Not just a wallpaper.<br>A little <span class="highlight">self-expression.</span></h2>
+        <p>LOOPIT is built around one simple idea: your digital space should feel like yours. No boring defaults. No limits on your aesthetic. Just your favourite moments, on repeat.</p>
+      </div>
+    </section>
+
+    <section class="final-cta">
+      <span>READY TO CHANGE THE VIBE?</span>
+      <h2>Let's <span class="highlight">loop</span> it.</h2>
+      <a href="#studio" class="primary-button">GET STARTED ↗</a>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand footer-brand" href="#">
+      <span>loopit<span class="brand-period">.</span></span>
+    </a>
+    <span>YOUR SCREEN. YOUR RULES.</span>
+    <span>© 2026 LOOPIT</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
