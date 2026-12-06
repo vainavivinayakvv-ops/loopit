@@ -1,42 +1,38 @@
 const videoInput = document.getElementById("videoInput");
-const uploadArea = document.getElementById("uploadArea");
-const chooseVideo = document.getElementById("chooseVideo");
-const previewArea = document.getElementById("previewArea");
+const dropZone = document.getElementById("dropZone");
 const videoPreview = document.getElementById("videoPreview");
-const changeVideo = document.getElementById("changeVideo");
-const loopButton = document.getElementById("loopButton");
-const muteButton = document.getElementById("muteButton");
-
+const emptyPreview = document.getElementById("emptyPreview");
 const fileName = document.getElementById("fileName");
 const fileSize = document.getElementById("fileSize");
+const uploadStatus = document.getElementById("uploadStatus");
+const removeVideo = document.getElementById("removeVideo");
 
 let currentVideoURL = null;
 
-// OPEN FILE PICKER
+const MAX_FILE_SIZE = 100 * 1024 * 1024;
 
-chooseVideo.addEventListener("click", () => {
-  videoInput.click();
-});
-
-changeVideo.addEventListener("click", () => {
-  videoInput.click();
-});
-
-// HANDLE SELECTED VIDEO
-
-videoInput.addEventListener("change", (event) => {
-  const file = event.target.files[0];
-
-  if (file) {
-    loadVideo(file);
+function formatSize(bytes) {
+  if (bytes < 1024 * 1024) {
+    return (bytes / 1024).toFixed(1) + " KB";
   }
-});
 
-// LOAD VIDEO INTO PREVIEW
+  return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+}
+
+function showMessage(message) {
+  uploadStatus.textContent = message;
+}
 
 function loadVideo(file) {
+  if (!file) return;
+
   if (!file.type.startsWith("video/")) {
-    alert("Please select a valid video file.");
+    showMessage("PLEASE SELECT A VIDEO FILE.");
+    return;
+  }
+
+  if (file.size > MAX_FILE_SIZE) {
+    showMessage("FILE TOO LARGE. MAXIMUM SIZE IS 100 MB.");
     return;
   }
 
@@ -47,79 +43,79 @@ function loadVideo(file) {
   currentVideoURL = URL.createObjectURL(file);
 
   videoPreview.src = currentVideoURL;
-  videoPreview.loop = true;
-  videoPreview.muted = true;
+  videoPreview.hidden = false;
+  emptyPreview.hidden = true;
 
   fileName.textContent = file.name;
-  fileSize.textContent = formatFileSize(file.size);
+  fileSize.textContent = formatSize(file.size);
+  removeVideo.hidden = false;
 
-  uploadArea.hidden = true;
-  previewArea.hidden = false;
+  showMessage("VIDEO READY TO PREVIEW ✓");
 
   videoPreview.load();
 
   videoPreview.play().catch(() => {
-    // Some browsers require the user to press play.
+    showMessage("VIDEO READY — PRESS PLAY TO PREVIEW.");
   });
 }
 
-// FORMAT FILE SIZE
+videoInput.addEventListener("change", (event) => {
+  const file = event.target.files[0];
+  loadVideo(file);
+});
 
-function formatFileSize(bytes) {
-  if (bytes < 1024 * 1024) {
-    return (bytes / 1024).toFixed(1) + " KB";
+removeVideo.addEventListener("click", () => {
+  videoPreview.pause();
+  videoPreview.removeAttribute("src");
+  videoPreview.load();
+
+  videoPreview.hidden = true;
+  emptyPreview.hidden = false;
+
+  fileName.textContent = "NO FILE SELECTED";
+  fileSize.textContent = "—";
+  removeVideo.hidden = true;
+
+  videoInput.value = "";
+
+  if (currentVideoURL) {
+    URL.revokeObjectURL(currentVideoURL);
+    currentVideoURL = null;
   }
 
-  return (bytes / (1024 * 1024)).toFixed(2) + " MB";
-}
-
-// DRAG AND DROP
+  showMessage("NO VIDEO SELECTED");
+});
 
 ["dragenter", "dragover"].forEach((eventName) => {
-  uploadArea.addEventListener(eventName, (event) => {
+  dropZone.addEventListener(eventName, (event) => {
     event.preventDefault();
-    uploadArea.classList.add("dragging");
+    event.stopPropagation();
+    dropZone.classList.add("drag-over");
   });
 });
 
-["dragleave", "drop"].forEach((eventName) => {
-  uploadArea.addEventListener(eventName, (event) => {
+["dragleave", "dragend"].forEach((eventName) => {
+  dropZone.addEventListener(eventName, (event) => {
     event.preventDefault();
-    uploadArea.classList.remove("dragging");
+    event.stopPropagation();
+    dropZone.classList.remove("drag-over");
   });
 });
 
-uploadArea.addEventListener("drop", (event) => {
+dropZone.addEventListener("drop", (event) => {
+  event.preventDefault();
+  event.stopPropagation();
+  dropZone.classList.remove("drag-over");
+
   const file = event.dataTransfer.files[0];
 
   if (file) {
     loadVideo(file);
+    videoInput.value = "";
   }
 });
 
-// LOOP CONTROL
-
-loopButton.addEventListener("click", () => {
-  videoPreview.loop = !videoPreview.loop;
-
-  loopButton.textContent = videoPreview.loop
-    ? "↻ LOOP ON"
-    : "↻ LOOP OFF";
-});
-
-// SOUND CONTROL
-
-muteButton.addEventListener("click", () => {
-  videoPreview.muted = !videoPreview.muted;
-
-  muteButton.textContent = videoPreview.muted
-    ? "SOUND OFF"
-    : "SOUND ON";
-});
-
-// RELEASE TEMPORARY VIDEO WHEN PAGE CLOSES
-
-window.addEventListener("pagehide", () => {
+window.addEventListener("beforeunload", () => {
   if (currentVideoURL) {
     URL.revokeObjectURL(currentVideoURL);
   }
